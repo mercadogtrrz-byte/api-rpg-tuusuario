@@ -240,4 +240,77 @@ mod pruebas_personajes {
 
         assert!(!personaje.es_valido());
     }
+
+    #[test]
+    fn nombre_con_espacios_es_invalido() {
+        let personaje = Personaje {
+            id: 5,
+            nombre: String::from("   "),
+            nivel: 1,
+            vida: 100,
+            ataque: 20,
+            defensa: 10,
+            inventario: Vec::new(),
+        };
+
+        assert!(!personaje.es_valido());
+    }
+
+    #[test]
+    fn personaje_con_nivel_alto_es_valido() {
+        let personaje = Personaje {
+            id: 6,
+            nombre: String::from("Caballero"),
+            nivel: 100,
+            vida: 500,
+            ataque: 80,
+            defensa: 50,
+            inventario: Vec::new(),
+        };
+
+        assert!(personaje.es_valido());
+    }
+
+    #[test]
+    fn personaje_con_un_punto_de_vida_es_valido() {
+        let personaje = Personaje {
+            id: 7,
+            nombre: String::from("Arquero"),
+            nivel: 1,
+            vida: 1,
+            ataque: 20,
+            defensa: 5,
+            inventario: Vec::new(),
+        };
+
+        assert!(personaje.es_valido());
+    }
+
+    #[test]
+    fn objeto_se_puede_crear() {
+        let objeto = Objeto {
+            id: 1,
+            nombre: String::from("Pocion"),
+            descripcion: String::from("Recupera vida"),
+            cantidad: 3,
+        };
+
+        assert_eq!(objeto.cantidad, 3);
+        assert_eq!(objeto.nombre, "Pocion");
+    }
+
+    #[test]
+    fn inventario_inicia_vacio() {
+        let personaje = Personaje {
+            id: 8,
+            nombre: String::from("Mago"),
+            nivel: 1,
+            vida: 100,
+            ataque: 25,
+            defensa: 5,
+            inventario: Vec::new(),
+        };
+
+        assert!(personaje.inventario.is_empty());
+    }
 } 
