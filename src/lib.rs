@@ -10,7 +10,13 @@ pub struct Personaje {
     pub ataque: u32,
     pub defensa: u32,
 }
-
+impl Personaje {
+    pub fn es_valido(&self) -> bool {
+        !self.nombre.trim().is_empty()
+            && self.nivel > 0
+            && self.vida > 0
+    }
+}
 async fn salud() -> &'static str {
     "ok"
 }
