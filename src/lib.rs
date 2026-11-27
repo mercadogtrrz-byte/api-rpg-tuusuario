@@ -18,6 +18,14 @@ pub struct Personaje {
     pub defensa: u32,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Objeto {
+    pub id: u32,
+    pub nombre: String,
+    pub descripcion: String,
+    pub cantidad: u32,
+}
+
 pub type AlmacenPersonajes = Arc<Mutex<HashMap<u32, Personaje>>>;
 
 impl Personaje {
