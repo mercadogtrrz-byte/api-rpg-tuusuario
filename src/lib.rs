@@ -1,8 +1,8 @@
 use axum::{
+    Json, Router,
     extract::State,
     http::StatusCode,
     routing::{get, post},
-    Json, Router,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -32,9 +32,7 @@ pub type AlmacenPersonajes = Arc<Mutex<HashMap<u32, Personaje>>>;
 
 impl Personaje {
     pub fn es_valido(&self) -> bool {
-        !self.nombre.trim().is_empty()
-            && self.nivel > 0
-            && self.vida > 0
+        !self.nombre.trim().is_empty() && self.nivel > 0 && self.vida > 0
     }
 }
 async fn salud() -> &'static str {
@@ -313,4 +311,102 @@ mod pruebas_personajes {
 
         assert!(personaje.inventario.is_empty());
     }
-} 
+
+    #[test]
+    fn personaje_con_ataque_cero_es_valido() {
+        let personaje = Personaje {
+            id: 10,
+            nombre: "Mago".to_string(),
+            nivel: 1,
+            vida: 50,
+            ataque: 0,
+            defensa: 10,
+            inventario: Vec::new(),
+        };
+
+        assert!(personaje.es_valido());
+    }
+
+    #[test]
+    fn personaje_con_defensa_cero_es_valido() {
+        let personaje = Personaje {
+            id: 11,
+            nombre: "Arquero".to_string(),
+            nivel: 2,
+            vida: 80,
+            ataque: 15,
+            defensa: 0,
+            inventario: Vec::new(),
+        };
+
+        assert!(personaje.es_valido());
+    }
+
+    #[test]
+    fn personaje_con_espacios_alrededor_del_nombre_es_valido() {
+        let personaje = Personaje {
+            id: 12,
+            nombre: " Guerrero ".to_string(),
+            nivel: 1,
+            vida: 100,
+            ataque: 20,
+            defensa: 10,
+            inventario: Vec::new(),
+        };
+
+        assert!(personaje.es_valido());
+    }
+
+    #[test]
+    fn objeto_con_cantidad_mayor_a_uno_se_crea() {
+        let objeto = Objeto {
+            id: 2,
+            nombre: "Pocion".to_string(),
+            descripcion: "Recupera vida".to_string(),
+            cantidad: 5,
+        };
+
+        assert_eq!(objeto.cantidad, 5);
+    }
+
+    #[test]
+    fn inventario_puede_contener_varios_objetos() {
+        let objetos = vec![
+            Objeto {
+                id: 1,
+                nombre: "Espada".to_string(),
+                descripcion: "Arma".to_string(),
+                cantidad: 1,
+            },
+            Objeto {
+                id: 2,
+                nombre: "Pocion".to_string(),
+                descripcion: "Recupera vida".to_string(),
+                cantidad: 3,
+            },
+        ];
+
+        assert_eq!(objetos.len(), 2);
+    }
+
+    #[test]
+    fn personaje_con_inventario_conserva_sus_objetos() {
+        let personaje = Personaje {
+            id: 13,
+            nombre: "Caballero".to_string(),
+            nivel: 3,
+            vida: 120,
+            ataque: 25,
+            defensa: 15,
+            inventario: vec![Objeto {
+                id: 1,
+                nombre: "Escudo".to_string(),
+                descripcion: "Proteccion".to_string(),
+                cantidad: 1,
+            }],
+        };
+
+        assert_eq!(personaje.inventario.len(), 1);
+        assert_eq!(personaje.inventario[0].nombre, "Escudo");
+    }
+}
