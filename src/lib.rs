@@ -16,6 +16,8 @@ pub struct Personaje {
     pub vida: u32,
     pub ataque: u32,
     pub defensa: u32,
+    #[serde(default)]
+    pub inventario: Vec<Objeto>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -113,6 +115,7 @@ mod pruebas_personajes {
             vida: 100,
             ataque: 20,
             defensa: 10,
+            inventario: Vec::new(),
         };
 
         assert!(personaje.es_valido());
@@ -127,6 +130,7 @@ mod pruebas_personajes {
             vida: 100,
             ataque: 20,
             defensa: 10,
+            inventario: Vec::new(),
         };
 
         assert!(!personaje.es_valido());
@@ -141,6 +145,7 @@ mod pruebas_personajes {
             vida: 100,
             ataque: 15,
             defensa: 5,
+            inventario: Vec::new(),
         };
 
         assert!(!personaje.es_valido());
@@ -155,6 +160,7 @@ mod pruebas_personajes {
             vida: 0,
             ataque: 18,
             defensa: 7,
+            inventario: Vec::new(),
         };
 
         assert!(!personaje.es_valido());
