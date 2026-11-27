@@ -53,12 +53,26 @@ async fn crear_personaje(
     Ok((StatusCode::CREATED, Json(personaje)))
 }
 
+async fn listar_personajes(
+    State(personajes): State<AlmacenPersonajes>,
+) -> Result<Json<Vec<Personaje>>, StatusCode> {
+    let almacen = match personajes.lock() {
+        Ok(almacen) => almacen,
+        Err(_) => return Err(StatusCode::INTERNAL_SERVER_ERROR),
+    };
+
+    let lista: Vec<Personaje> = almacen.values().cloned().collect();
+
+    Ok(Json(lista))
+}
+
 pub fn crear_app() -> Router {
     let personajes: AlmacenPersonajes = Arc::new(Mutex::new(HashMap::new()));
 
     Router::new()
         .route("/salud", get(salud))
         .route("/personajes", post(crear_personaje))
+        .route("/personajes", get(listar_personajes))
         .with_state(personajes)
 }
 
