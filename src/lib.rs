@@ -91,6 +91,21 @@ async fn obtener_personaje(
     }
 }
 
+async fn consultar_estado(
+    State(personajes): State<AlmacenPersonajes>,
+    axum::extract::Path(id): axum::extract::Path<u32>,
+) -> Result<Json<Personaje>, StatusCode> {
+    let almacen = match personajes.lock() {
+        Ok(almacen) => almacen,
+        Err(_) => return Err(StatusCode::INTERNAL_SERVER_ERROR),
+    };
+
+    match almacen.get(&id) {
+        Some(personaje) => Ok(Json(personaje.clone())),
+        None => Err(StatusCode::NOT_FOUND),
+    }
+}
+
 async fn agregar_objeto(
     State(personajes): State<AlmacenPersonajes>,
     axum::extract::Path(id): axum::extract::Path<u32>,
@@ -158,6 +173,7 @@ pub fn crear_app() -> Router {
         .route("/personajes/{id}", get(obtener_personaje))
         .route("/personajes/{id}/inventario", post(agregar_objeto))
         .route("/combate/{atacante_id}/{objetivo_id}", post(combatir))
+        .route("/personajes/{id}/estado", get(consultar_estado))
         .with_state(personajes)
 }
 
