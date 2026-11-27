@@ -1,5 +1,7 @@
 use axum::{Router, routing::get};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Personaje {
@@ -10,6 +12,9 @@ pub struct Personaje {
     pub ataque: u32,
     pub defensa: u32,
 }
+
+pub type AlmacenPersonajes = Arc<Mutex<HashMap<u32, Personaje>>>;
+
 impl Personaje {
     pub fn es_valido(&self) -> bool {
         !self.nombre.trim().is_empty()
