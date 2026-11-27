@@ -91,6 +91,34 @@ async fn obtener_personaje(
     }
 }
 
+async fn agregar_objeto(
+    State(personajes): State<AlmacenPersonajes>,
+    axum::extract::Path(id): axum::extract::Path<u32>,
+    Json(objeto): Json<Objeto>,
+) -> Result<(StatusCode, Json<Objeto>), StatusCode> {
+    if objeto.nombre.trim().is_empty() || objeto.cantidad == 0 {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+
+    let mut almacen = match personajes.lock() {
+        Ok(almacen) => almacen,
+        Err(_) => return Err(StatusCode::INTERNAL_SERVER_ERROR),
+    };
+
+    let personaje = match almacen.get_mut(&id) {
+        Some(personaje) => personaje,
+        None => return Err(StatusCode::NOT_FOUND),
+    };
+
+    if personaje.inventario.iter().any(|o| o.id == objeto.id) {
+        return Err(StatusCode::CONFLICT);
+    }
+
+    personaje.inventario.push(objeto.clone());
+
+    Ok((StatusCode::CREATED, Json(objeto)))
+}
+
 pub fn crear_app() -> Router {
     let personajes: AlmacenPersonajes = Arc::new(Mutex::new(HashMap::new()));
 
@@ -99,6 +127,7 @@ pub fn crear_app() -> Router {
         .route("/personajes", post(crear_personaje))
         .route("/personajes", get(listar_personajes))
         .route("/personajes/{id}", get(obtener_personaje))
+        .route("/personajes/{id}/inventario", post(agregar_objeto))
         .with_state(personajes)
 }
 
