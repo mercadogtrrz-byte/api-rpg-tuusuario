@@ -24,3 +24,63 @@ async fn salud() -> &'static str {
 pub fn crear_app() -> Router {
     Router::new().route("/salud", get(salud))
 }
+#[cfg(test)]
+mod pruebas_personajes {
+    use super::*;
+
+    #[test]
+    fn personaje_valido() {
+        let personaje = Personaje {
+            id: 1,
+            nombre: String::from("Guerrero"),
+            nivel: 1,
+            vida: 100,
+            ataque: 20,
+            defensa: 10,
+        };
+
+        assert!(personaje.es_valido());
+    }
+
+    #[test]
+    fn personaje_sin_nombre_es_invalido() {
+        let personaje = Personaje {
+            id: 2,
+            nombre: String::from(""),
+            nivel: 1,
+            vida: 100,
+            ataque: 20,
+            defensa: 10,
+        };
+
+        assert!(!personaje.es_valido());
+    }
+
+    #[test]
+    fn personaje_sin_nivel_es_invalido() {
+        let personaje = Personaje {
+            id: 3,
+            nombre: String::from("Mago"),
+            nivel: 0,
+            vida: 100,
+            ataque: 15,
+            defensa: 5,
+        };
+
+        assert!(!personaje.es_valido());
+    }
+
+    #[test]
+    fn personaje_sin_vida_es_invalido() {
+        let personaje = Personaje {
+            id: 4,
+            nombre: String::from("Arquero"),
+            nivel: 1,
+            vida: 0,
+            ataque: 18,
+            defensa: 7,
+        };
+
+        assert!(!personaje.es_valido());
+    }
+}
