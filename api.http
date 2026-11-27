@@ -1,0 +1,58 @@
+Comprobar el servidor
+
+GET http://localhost:7878/salud
+
+Crear un personaje
+
+POST http://localhost:7878/personajes
+Content-Type: application/json
+
+{
+"id": 1,
+"nombre": "Guerrero",
+"nivel": 1,
+"vida": 100,
+"ataque": 20,
+"defensa": 10
+}
+
+Listar personajes
+
+GET http://localhost:7878/personajes
+
+Consultar personaje por ID
+
+GET http://localhost:7878/personajes/1
+
+Consultar estado del personaje
+
+GET http://localhost:7878/personajes/1/estado
+
+Agregar objeto al inventario
+
+POST http://localhost:7878/personajes/1/inventario
+Content-Type: application/json
+
+{
+"id": 1,
+"nombre": "Pocion",
+"descripcion": "Recupera vida",
+"cantidad": 2
+}
+
+### Crear segundo personaje
+POST http://localhost:7878/personajes
+Content-Type: application/json
+
+{
+  "id": 2,
+  "nombre": "Dragon",
+  "nivel": 2,
+  "vida": 120,
+  "ataque": 25,
+  "defensa": 15
+}
+
+Realizar combate
+
+POST http://localhost:7878/combate/1/2
