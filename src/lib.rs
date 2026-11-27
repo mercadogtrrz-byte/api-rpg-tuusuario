@@ -119,6 +119,35 @@ async fn agregar_objeto(
     Ok((StatusCode::CREATED, Json(objeto)))
 }
 
+async fn combatir(
+    State(personajes): State<AlmacenPersonajes>,
+    axum::extract::Path((atacante_id, objetivo_id)): axum::extract::Path<(u32, u32)>,
+) -> Result<Json<Personaje>, StatusCode> {
+    if atacante_id == objetivo_id {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+
+    let mut almacen = match personajes.lock() {
+        Ok(almacen) => almacen,
+        Err(_) => return Err(StatusCode::INTERNAL_SERVER_ERROR),
+    };
+
+    let ataque = match almacen.get(&atacante_id) {
+        Some(personaje) => personaje.ataque,
+        None => return Err(StatusCode::NOT_FOUND),
+    };
+
+    let objetivo = match almacen.get_mut(&objetivo_id) {
+        Some(personaje) => personaje,
+        None => return Err(StatusCode::NOT_FOUND),
+    };
+
+    let danio = ataque.saturating_sub(objetivo.defensa).max(1);
+    objetivo.vida = objetivo.vida.saturating_sub(danio);
+
+    Ok(Json(objetivo.clone()))
+}
+
 pub fn crear_app() -> Router {
     let personajes: AlmacenPersonajes = Arc::new(Mutex::new(HashMap::new()));
 
@@ -128,6 +157,7 @@ pub fn crear_app() -> Router {
         .route("/personajes", get(listar_personajes))
         .route("/personajes/{id}", get(obtener_personaje))
         .route("/personajes/{id}/inventario", post(agregar_objeto))
+        .route("/combate/{atacante_id}/{objetivo_id}", post(combatir))
         .with_state(personajes)
 }
 
