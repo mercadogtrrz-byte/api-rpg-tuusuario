@@ -1,4 +1,9 @@
-use axum::{Router, routing::get};
+use axum::{
+    extract::State,
+    http::StatusCode,
+    routing::{get, post},
+    Json, Router,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -26,11 +31,34 @@ async fn salud() -> &'static str {
     "ok"
 }
 
+async fn crear_personaje(
+    State(personajes): State<AlmacenPersonajes>,
+    Json(personaje): Json<Personaje>,
+) -> Result<(StatusCode, Json<Personaje>), StatusCode> {
+    if !personaje.es_valido() {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+
+    let mut almacen = match personajes.lock() {
+        Ok(almacen) => almacen,
+        Err(_) => return Err(StatusCode::INTERNAL_SERVER_ERROR),
+    };
+
+    if almacen.contains_key(&personaje.id) {
+        return Err(StatusCode::CONFLICT);
+    }
+
+    almacen.insert(personaje.id, personaje.clone());
+
+    Ok((StatusCode::CREATED, Json(personaje)))
+}
+
 pub fn crear_app() -> Router {
     let personajes: AlmacenPersonajes = Arc::new(Mutex::new(HashMap::new()));
 
     Router::new()
         .route("/salud", get(salud))
+        .route("/personajes", post(crear_personaje))
         .with_state(personajes)
 }
 
@@ -93,4 +121,4 @@ mod pruebas_personajes {
 
         assert!(!personaje.es_valido());
     }
-}
+} 
