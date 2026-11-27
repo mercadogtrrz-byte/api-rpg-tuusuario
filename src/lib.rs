@@ -66,6 +66,21 @@ async fn listar_personajes(
     Ok(Json(lista))
 }
 
+async fn obtener_personaje(
+    State(personajes): State<AlmacenPersonajes>,
+    axum::extract::Path(id): axum::extract::Path<u32>,
+) -> Result<Json<Personaje>, StatusCode> {
+    let almacen = match personajes.lock() {
+        Ok(almacen) => almacen,
+        Err(_) => return Err(StatusCode::INTERNAL_SERVER_ERROR),
+    };
+
+    match almacen.get(&id) {
+        Some(personaje) => Ok(Json(personaje.clone())),
+        None => Err(StatusCode::NOT_FOUND),
+    }
+}
+
 pub fn crear_app() -> Router {
     let personajes: AlmacenPersonajes = Arc::new(Mutex::new(HashMap::new()));
 
@@ -73,6 +88,7 @@ pub fn crear_app() -> Router {
         .route("/salud", get(salud))
         .route("/personajes", post(crear_personaje))
         .route("/personajes", get(listar_personajes))
+        .route("/personajes/{id}", get(obtener_personaje))
         .with_state(personajes)
 }
 
