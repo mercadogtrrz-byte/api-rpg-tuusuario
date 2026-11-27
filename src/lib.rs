@@ -27,8 +27,13 @@ async fn salud() -> &'static str {
 }
 
 pub fn crear_app() -> Router {
-    Router::new().route("/salud", get(salud))
+    let personajes: AlmacenPersonajes = Arc::new(Mutex::new(HashMap::new()));
+
+    Router::new()
+        .route("/salud", get(salud))
+        .with_state(personajes)
 }
+
 #[cfg(test)]
 mod pruebas_personajes {
     use super::*;
